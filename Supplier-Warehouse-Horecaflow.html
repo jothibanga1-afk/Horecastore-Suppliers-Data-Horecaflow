@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horeca Flow - Supplier Warehouse Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d7a3e 0%, #1d5a2e 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .btn-add-supplier {
+            background: white;
+            color: #2d7a3e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-add-supplier:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d7a3e;
+        }
+
+        .search-bar {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 14px 20px 14px 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .search-bar::before {
+            content: "🔍";
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+
+        /* Supplier Section */
+        .supplier-section {
+            margin-bottom: 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .supplier-header {
+            background: #2d7a3e;
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .supplier-info h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .supplier-info .supplier-id {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .fulfillment-strategy {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fulfillment-strategy label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .fulfillment-strategy select {
+            padding: 6px 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            font-size: 13px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .fulfillment-strategy select:focus {
+            outline: none;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .fulfillment-strategy option {
+            background: #2d7a3e;
+            color: white;
+        }
+
+        .supplier-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-add-warehouse {
+            background: white;
+            color: #2d7a3e;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-add-warehouse:hover {
+            background: #f0f0f0;
+        }
+
+        /* Warehouse Table */
+        .warehouse-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .warehouse-table thead {
+            background: #f8f9fa;
+        }
+
+        .warehouse-table th {
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .warehouse-table td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .warehouse-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .warehouse-name {
+            font-weight: 600;
+            color: #2d7a3e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-primary {
+            background: #ffc107;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .address-full {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .zip-code {
+            font-weight: 600;
+            color: #2d7a3e;
+            font-family: 'Courier New', monospace;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: none;
+            border: 1px solid #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: #f8f9fa;
+            border-color: #2d7a3e;
+        }
+
+        .btn-delete:hover {
+            background: #fff5f5;
+            border-color: #dc3545;
+        }
+
+        .empty-warehouses {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-warehouses .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group label .required {
+            color: #dc3545;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2d7a3e;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            background: #f8f9fa;
+        }
+
+        .btn-cancel {
+            padding: 12px 24px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #666;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            padding: 12px 24px;
+            border: none;
+            background: #2d7a3e;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            background: #1d5a2e;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🏭 Supplier Warehouse Directory</h1>
+                <div class="header-subtitle">Manage all dropship supplier warehouse locations</div>
+            </div>
+            <button class="btn-add-supplier" onclick="openSupplierModal()">
+                <span>+</span> Add New Supplier
+            </button>
+        </div>
+
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="label">Total Suppliers</div>
+                    <div class="value">4</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Warehouses</div>
+                    <div class="value">12</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">States Covered</div>
+                    <div class="value">8</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Primary Locations</div>
+                    <div class="value">4</div>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" placeholder="Search suppliers or warehouse locations..." id="searchInput">
+            </div>
+
+            <!-- SUPPLIER 1: Westlake Industries -->
+            <div class="supplier-section">
+                <div class="supplier-header">
+                    <div class="supplier-info">
+                        <h2>Westlake Industries</h2>
+                        <div class="supplier-id">Supplier ID: WEST-001 • 4 Warehouses</div>
+                        <div class="fulfillment-strategy">
+                            <label>Fulfillment Strategy:</label>
+                            <select onchange="updateFulfillmentStrategy('westlake', this.value)">
+                                <option value="NEAREST_WAREHOUSE" selected>NEAREST_WAREHOUSE</option>
+                                <option value="FIXED_WAREHOUSE">FIXED_WAREHOUSE</option>
+                                <option value="FLAT_RATE">FLAT_RATE</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="supplier-actions">
+                        <button class="btn-add-warehouse" onclick="openWarehouseModal('westlake')">
+                            + Add Warehouse
+                        </button>
+                    </div>
+                </div>
+                <table class="warehouse-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Warehouse Name</th>
+                            <th style="width: 40%;">Full Address</th>
+                            <th style="width: 15%;">ZIP Code</th>
+                            <th style="width: 20%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">
+                                    📍 Texas Distribution Center
+                                    <span class="badge-primary">Primary</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    1234 Industrial Boulevard<br>
+                                    Dallas, TX, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">75050</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(1)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(1)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 Georgia Fulfillment Center</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    5678 Logistics Way<br>
+                                    Atlanta, GA, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">30301</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(2)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(2)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 California Warehouse</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    9012 Commerce Street<br>
+                                    Los Angeles, CA, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">90001</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(3)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(3)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 New Jersey Facility</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    3456 Harbor Drive<br>
+                                    Newark, NJ, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">07102</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(4)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(4)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SUPPLIER 2: Koolski (Chilcor) -->
+            <div class="supplier-section">
+                <div class="supplier-header">
+                    <div class="supplier-info">
+                        <h2>Koolski (Chilcor)</h2>
+                        <div class="supplier-id">Supplier ID: KOOL-002 • 2 Warehouses</div>
+                        <div class="fulfillment-strategy">
+                            <label>Fulfillment Strategy:</label>
+                            <select onchange="updateFulfillmentStrategy('koolski', this.value)">
+                                <option value="NEAREST_WAREHOUSE">NEAREST_WAREHOUSE</option>
+                                <option value="FIXED_WAREHOUSE">FIXED_WAREHOUSE</option>
+                                <option value="FLAT_RATE" selected>FLAT_RATE</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="supplier-actions">
+                        <button class="btn-add-warehouse" onclick="openWarehouseModal('koolski')">
+                            + Add Warehouse
+                        </button>
+                    </div>
+                </div>
+                <table class="warehouse-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Warehouse Name</th>
+                            <th style="width: 40%;">Full Address</th>
+                            <th style="width: 15%;">ZIP Code</th>
+                            <th style="width: 20%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">
+                                    📍 Central Warehouse
+                                    <span class="badge-primary">Primary</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    7890 Distribution Drive<br>
+                                    Chicago, IL, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">60601</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(5)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(5)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 East Coast Hub</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    2345 Industrial Park<br>
+                                    Philadelphia, PA, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">19019</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(6)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(6)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SUPPLIER 3: Beverage Air -->
+            <div class="supplier-section">
+                <div class="supplier-header">
+                    <div class="supplier-info">
+                        <h2>Beverage Air</h2>
+                        <div class="supplier-id">Supplier ID: BEVA-003 • 3 Warehouses</div>
+                        <div class="fulfillment-strategy">
+                            <label>Fulfillment Strategy:</label>
+                            <select onchange="updateFulfillmentStrategy('beverage', this.value)">
+                                <option value="NEAREST_WAREHOUSE" selected>NEAREST_WAREHOUSE</option>
+                                <option value="FIXED_WAREHOUSE">FIXED_WAREHOUSE</option>
+                                <option value="FLAT_RATE">FLAT_RATE</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="supplier-actions">
+                        <button class="btn-add-warehouse" onclick="openWarehouseModal('beverage')">
+                            + Add Warehouse
+                        </button>
+                    </div>
+                </div>
+                <table class="warehouse-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Warehouse Name</th>
+                            <th style="width: 40%;">Full Address</th>
+                            <th style="width: 15%;">ZIP Code</th>
+                            <th style="width: 20%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">
+                                    📍 North Carolina Factory
+                                    <span class="badge-primary">Primary</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    6789 Manufacturing Road<br>
+                                    Winston-Salem, NC, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">27105</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(7)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(7)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 Texas Regional Hub</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    4567 Supply Chain Blvd<br>
+                                    Houston, TX, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">77001</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(8)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(8)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="warehouse-name">📍 California Depot</div>
+                            </td>
+                            <td>
+                                <div class="address-full">
+                                    8901 Warehouse Way<br>
+                                    Sacramento, CA, United States
+                                </div>
+                            </td>
+                            <td><span class="zip-code">95814</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="editWarehouse(9)">✏️ Edit</button>
+                                    <button class="btn-icon btn-delete" onclick="deleteWarehouse(9)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SUPPLIER 4: True Manufacturing (No Warehouses Yet) -->
+            <div class="supplier-section">
+                <div class="supplier-header">
+                    <div class="supplier-info">
+                        <h2>True Manufacturing</h2>
+                        <div class="supplier-id">Supplier ID: TRUE-004 • 0 Warehouses</div>
+                        <div class="fulfillment-strategy">
+                            <label>Fulfillment Strategy:</label>
+                            <select onchange="updateFulfillmentStrategy('true', this.value)">
+                                <option value="NEAREST_WAREHOUSE" selected>NEAREST_WAREHOUSE</option>
+                                <option value="FIXED_WAREHOUSE">FIXED_WAREHOUSE</option>
+                                <option value="FLAT_RATE">FLAT_RATE</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="supplier-actions">
+                        <button class="btn-add-warehouse" onclick="openWarehouseModal('true')">
+                            + Add Warehouse
+                        </button>
+                    </div>
+                </div>
+                <div class="empty-warehouses">
+                    <div class="icon">📦</div>
+                    <div>No warehouses added yet. Click "Add Warehouse" to get started.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Add Warehouse Modal -->
+    <div id="warehouseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Warehouse</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="warehouseForm">
+                    <div class="form-group">
+                        <label>Supplier <span class="required">*</span></label>
+                        <input type="text" id="supplierName" readonly style="background: #f8f9fa;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Warehouse Name / ID <span class="required">*</span></label>
+                        <input type="text" id="warehouseName" placeholder="e.g., Texas Distribution Center" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Pickup Address <span class="required">*</span></label>
+                        <input type="text" id="addressLine" placeholder="Street address" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City <span class="required">*</span></label>
+                            <input type="text" id="city" placeholder="e.g., Dallas" required>
+                        </div>
+                        <div class="form-group">
+                            <label>State <span class="required">*</span></label>
+                            <select id="state" required>
+                                <option value="">Select State</option>
+                                <option value="AL">Alabama</option>
+                                <option value="AK">Alaska</option>
+                                <option value="AZ">Arizona</option>
+                                <option value="CA">California</option>
+                                <option value="FL">Florida</option>
+                                <option value="GA">Georgia</option>
+                                <option value="IL">Illinois</option>
+                                <option value="NJ">New Jersey</option>
+                                <option value="NY">New York</option>
+                                <option value="NC">North Carolina</option>
+                                <option value="PA">Pennsylvania</option>
+                                <option value="TX">Texas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ZIP Code <span class="required">*</span></label>
+                            <input type="text" id="zipCode" placeholder="e.g., 75050" pattern="[0-9]{5}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Country <span class="required">*</span></label>
+                            <select id="country">
+                                <option value="USA" selected>United States</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="isPrimary">
+                        <label for="isPrimary">Set as Primary Warehouse for this Supplier</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" onclick="saveWarehouse()">Save Warehouse</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSupplier = '';
+
+        function updateFulfillmentStrategy(supplierKey, strategy) {
+            console.log('Updating fulfillment strategy for', supplierKey, 'to', strategy);
+            // API call: PUT /api/v1/admin/suppliers/{supplierKey}/fulfillment-strategy
+            // Body: { strategy: strategy }
+            
+            // Show confirmation
+            const strategyLabels = {
+                'NEAREST_WAREHOUSE': 'Calculate from nearest warehouse',
+                'FIXED_WAREHOUSE': 'Always use primary warehouse',
+                'FLAT_RATE': 'Fixed shipping rate'
+            };
+            
+            alert(`Fulfillment strategy updated to: ${strategyLabels[strategy]}`);
+        }
+
+        function openSupplierModal() {
+            alert('Add New Supplier functionality would open a form to add supplier details first, then add warehouses.');
+        }
+
+        function openWarehouseModal(supplierKey) {
+            currentSupplier = supplierKey;
+            const supplierNames = {
+                'westlake': 'Westlake Industries',
+                'koolski': 'Koolski (Chilcor)',
+                'beverage': 'Beverage Air',
+                'true': 'True Manufacturing'
+            };
+            
+            document.getElementById('modalTitle').textContent = 'Add Warehouse';
+            document.getElementById('supplierName').value = supplierNames[supplierKey];
+            document.getElementById('warehouseForm').reset();
+            document.getElementById('warehouseModal').style.display = 'block';
+        }
+
+        function editWarehouse(id) {
+            document.getElementById('modalTitle').textContent = 'Edit Warehouse';
+            // Would populate form with warehouse data from API
+            document.getElementById('warehouseModal').style.display = 'block';
+        }
+
+        function deleteWarehouse(id) {
+            if (confirm('Are you sure you want to delete this warehouse? This action cannot be undone.')) {
+                console.log('Deleting warehouse:', id);
+                alert('Warehouse deleted successfully!');
+                // API call would go here
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('warehouseModal').style.display = 'none';
+        }
+
+        function saveWarehouse() {
+            const form = document.getElementById('warehouseForm');
+            if (form.checkValidity()) {
+                const data = {
+                    supplier: currentSupplier,
+                    warehouse_name: document.getElementById('warehouseName').value,
+                    address_line: document.getElementById('addressLine').value,
+                    city: document.getElementById('city').value,
+                    state: document.getElementById('state').value,
+                    zip: document.getElementById('zipCode').value,
+                    country: document.getElementById('country').value,
+                    is_primary: document.getElementById('isPrimary').checked
+                };
+                
+                console.log('Saving warehouse:', data);
+                // API call: POST /api/v1/admin/warehouses
+                
+                alert('Warehouse saved successfully!');
+                closeModal();
+                // Reload page or update table dynamically
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('warehouseModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
